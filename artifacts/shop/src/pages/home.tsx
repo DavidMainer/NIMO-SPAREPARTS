@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useListProducts, useListFeaturedProducts } from "@workspace/api-client-react";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -100,6 +99,58 @@ export default function Home() {
                 <img src="/products/brake-pads.png" alt="Brake pads" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
               </div>
             </motion.div>
+          </div>
+        </section>
+      )}
+
+      {!isFiltering && featuredProducts && featuredProducts.length > 0 && (
+        <section className="bg-background border-b">
+          <div className="container mx-auto px-4 py-16">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <div className="flex items-center gap-2 text-primary text-sm font-medium uppercase tracking-widest mb-2">
+                  <Star className="w-4 h-4 fill-primary" />
+                  Best sellers
+                </div>
+                <h2 className="text-3xl font-serif font-bold">Customer favorites</h2>
+              </div>
+            </div>
+
+            <div className="flex gap-6 overflow-x-auto pb-4 -mx-4 px-4 snap-x snap-mandatory scroll-smooth">
+              {featuredProducts.map((product, i) => (
+                <motion.div
+                  key={product.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: i * 0.05 }}
+                  className="snap-start shrink-0 w-64 md:w-72"
+                >
+                  <Link href={`/products/${product.id}`} className="group block">
+                    <div className="relative aspect-square rounded-2xl overflow-hidden bg-muted mb-4">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <Badge className="absolute top-3 left-3 bg-primary/90 text-primary-foreground border-none rounded-full">
+                        Featured
+                      </Badge>
+                    </div>
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <h3 className="font-medium text-foreground group-hover:text-primary transition-colors leading-tight line-clamp-1">
+                          {product.name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground capitalize">{product.category}</p>
+                      </div>
+                      <span className="font-medium text-foreground whitespace-nowrap">
+                        ${product.price.toFixed(2)}
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </section>
       )}

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { Minus, Plus, ShoppingCart, Check, ShieldCheck } from "lucide-react";
+import { Minus, Plus, ShoppingCart, Check, ShieldCheck, Box } from "lucide-react";
 import { useGetProduct, useListProducts, getGetProductQueryKey, getListProductsQueryKey } from "@workspace/api-client-react";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Product3DViewer } from "@/components/Product3DViewer";
 import { toast } from "sonner";
 import { Link } from "wouter";
 
@@ -13,6 +14,7 @@ export default function ProductDetail() {
   const params = useParams();
   const id = parseInt(params.id || "0", 10);
   const [qty, setQty] = useState(1);
+  const [viewer3DOpen, setViewer3DOpen] = useState(false);
   const { addItem } = useCart();
 
   const { data: product, isLoading, error } = useGetProduct(id, {
@@ -71,13 +73,30 @@ export default function ProductDetail() {
       <div className="grid md:grid-cols-2 gap-12 lg:gap-24 mb-24">
         {/* Images */}
         <div className="space-y-4">
-          <div className="aspect-square rounded-2xl overflow-hidden bg-muted relative">
-            <img 
-              src={product.image} 
-              alt={product.name} 
-              className="object-cover w-full h-full"
+          <button
+            type="button"
+            onClick={() => setViewer3DOpen(true)}
+            className="group aspect-square w-full rounded-2xl overflow-hidden bg-muted relative block"
+            aria-label="Open 3D viewer"
+          >
+            <img
+              src={product.image}
+              alt={product.name}
+              className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
             />
-          </div>
+            <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors" />
+            <div className="absolute bottom-4 right-4 bg-background/95 backdrop-blur-sm rounded-full px-4 py-2 text-sm font-medium flex items-center gap-2 shadow-lg opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all">
+              <Box className="w-4 h-4" />
+              View in 3D
+            </div>
+          </button>
+
+          <Product3DViewer
+            image={product.image}
+            name={product.name}
+            open={viewer3DOpen}
+            onOpenChange={setViewer3DOpen}
+          />
         </div>
 
         {/* Details */}
