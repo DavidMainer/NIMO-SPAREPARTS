@@ -6,9 +6,9 @@ export function Footer() {
       <div className="container mx-auto px-4 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
-            <h3 className="font-serif text-xl font-bold text-primary">Lumen & Co.</h3>
+            <h3 className="font-serif text-xl font-bold text-primary uppercase">NIMO Spareparts &amp; Automotives</h3>
             <p className="text-sm text-muted-foreground max-w-xs">
-              Thoughtfully curated home essentials for the modern living space.
+              Quality automotive spare parts and accessories. Trusted by drivers, mechanics, and workshops.
             </p>
           </div>
           <div>
@@ -36,7 +36,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Lumen & Co. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} NIMO Spareparts &amp; Automotives. All rights reserved.</p>
         </div>
       </div>
     </footer>

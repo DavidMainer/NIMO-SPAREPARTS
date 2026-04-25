@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "kdJkYW0jq0JWxe9d-y1Ga"
+uri = "file://artifacts/shop/public/products/brake-pads.png"
+type = "image"
+title = "brake pads"
+
+[[generated]]
+id = "VNCU-slgbb48kzAWu7D_V"
+uri = "file://artifacts/shop/public/products/engine-oil.png"
+type = "image"
+title = "engine oil"
+
+[[generated]]
+id = "V9apLLzh6DUdg9tIe0xz5"
+uri = "file://artifacts/shop/public/products/spark-plugs.png"
+type = "image"
+title = "spark plugs"
+
+[[generated]]
+id = "9kcHW5pVr2gnYA7AqINcy"
+uri = "file://artifacts/shop/public/products/car-battery.png"
+type = "image"
+title = "car battery"
+
+[[generated]]
+id = "Jn-MMhweJnVTPACeinr9e"
+uri = "file://artifacts/shop/public/products/air-filter.png"
+type = "image"
+title = "air filter"
+
+[[generated]]
+id = "V69O9Lpw_qQt0zYLJf0QR"
+uri = "file://artifacts/shop/public/products/headlight-bulbs.png"
+type = "image"
+title = "headlight bulbs"
+
+[[generated]]
+id = "B9lttTJUIPxbMnEsEPcgS"
+uri = "file://artifacts/shop/public/products/wheel-tire.png"
+type = "image"
+title = "wheel tire"
+
+[[generated]]
+id = "x-7ZWsfkEVbPplDESOytr"
+uri = "file://artifacts/shop/public/products/shock-absorber.png"
+type = "image"
+title = "shock absorber"
+
+[[generated]]
+id = "W5pa2O8hib8kNKFfV4WZX"
+uri = "file://artifacts/shop/public/products/wiper-blades.png"
+type = "image"
+title = "wiper blades"
+
+[[generated]]
+id = "Zvc0hOofOzEN9fDV9mc3f"
+uri = "file://artifacts/shop/public/products/timing-belt.png"
+type = "image"
+title = "timing belt"

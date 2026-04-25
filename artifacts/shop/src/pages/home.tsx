@@ -44,17 +44,17 @@ export default function Home() {
               className="flex-1 space-y-6"
             >
               <Badge variant="secondary" className="px-3 py-1 text-sm rounded-full bg-primary/10 text-primary border-primary/20">
-                New Collection
+                Trusted by drivers &amp; workshops
               </Badge>
               <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground leading-tight">
-                Curated essentials <br/>for the modern home.
+                Genuine spare parts. <br/>Built to keep you moving.
               </h1>
               <p className="text-lg text-muted-foreground max-w-md leading-relaxed">
-                Discover thoughtfully designed objects that bring warmth, utility, and beauty to your everyday rituals.
+                Quality automotive parts and accessories — brakes, batteries, oils, ignition, suspension, and more — shipped fast to your door.
               </p>
               <div className="pt-4">
                 <Button size="lg" className="rounded-full px-8 h-12 text-base font-medium">
-                  Shop Collection
+                  Shop Parts
                 </Button>
               </div>
             </motion.div>
@@ -64,12 +64,11 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="flex-1 w-full"
             >
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl relative">
-                <img 
-                  src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=1200" 
-                  alt="Modern living space" 
-                  className="object-cover w-full h-full"
-                />
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl relative bg-background grid grid-cols-2 grid-rows-2 gap-2 p-2">
+                <img src="/products/wheel-tire.png" alt="Alloy wheel" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                <img src="/products/car-battery.png" alt="Car battery" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                <img src="/products/engine-oil.png" alt="Engine oil" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                <img src="/products/brake-pads.png" alt="Brake pads" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
               </div>
             </motion.div>
           </div>
@@ -80,10 +79,10 @@ export default function Home() {
         <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
           <div>
             <h2 className="text-3xl font-serif font-bold mb-2">
-              {isSearching ? `Search Results for "${search}"` : "The Collection"}
+              {isSearching ? `Search Results for "${search}"` : "Shop the Catalog"}
             </h2>
             <p className="text-muted-foreground">
-              {isSearching ? `Found ${searchResults?.length || 0} products` : "Everyday objects, elevated."}
+              {isSearching ? `Found ${searchResults?.length || 0} products` : "Quality parts for every make and model."}
             </p>
           </div>
           

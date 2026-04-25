@@ -1,20 +1,22 @@
-# Lumen & Co. — Curated Home Essentials Shop
+# NIMO Spareparts & Automotives
 
-A full-stack ecommerce web app: customer storefront + admin dashboard, backed by an Express + PostgreSQL API with JWT auth.
+A full-stack ecommerce web app for selling automotive spare parts and accessories. Customer storefront + admin dashboard, backed by an Express + PostgreSQL API with JWT auth.
 
-## Demo accounts
+## Admin account
 
 Seeded automatically on `pnpm exec tsx artifacts/api-server/src/seed.ts`:
 
-- **Admin** — `admin@lumenco.shop` / `admin123`
-- **Customer** — `demo@lumenco.shop` / `demo1234`
+- **Admin** — `admin@nimoautomotives.com` / `admin123`
+
+Customers register and log in for real (no demo customer is seeded).
 
 ## Architecture
 
-Monorepo (`pnpm` workspaces), with three artifacts and several shared libraries.
+Monorepo (`pnpm` workspaces) with three artifacts and shared libraries.
 
 ### Artifacts
 - `artifacts/shop` — React + Vite storefront and admin UI (preview path `/`).
+  Product images live in `artifacts/shop/public/products/*.png` and are served at `/products/<file>.png`.
 - `artifacts/api-server` — Node + Express 5 REST API (port 8080), mounted at `/api`.
 - `artifacts/mockup-sandbox` — design preview server (unused at runtime).
 
@@ -25,7 +27,7 @@ Monorepo (`pnpm` workspaces), with three artifacts and several shared libraries.
 - `lib/api-client-react` — TanStack Query hooks (generated from OpenAPI). Custom fetch reads `localStorage["shop_token"]` and injects `Authorization: Bearer <token>` automatically in the browser.
 
 ### Backend
-- **Auth**: JWT signed with `SESSION_SECRET`, 7-day TTL. Bearer token in `Authorization` header. Routes: `tryAuth` (always), `requireAuth`, `requireAdmin`.
+- **Auth**: JWT signed with `SESSION_SECRET`, 7-day TTL. Bearer token in `Authorization` header. Middlewares: `tryAuth` (always), `requireAuth`, `requireAdmin`.
 - **Passwords**: hashed with `bcryptjs` (bcrypt is externalized in the bundler).
 - **Routes**:
   - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
@@ -39,7 +41,7 @@ Monorepo (`pnpm` workspaces), with three artifacts and several shared libraries.
 - **Pages**:
   - Customer: `/`, `/products/:id`, `/cart`, `/checkout`, `/login`, `/register`, `/account`, `/orders/:id`
   - Admin (role=`admin`): `/admin`, `/admin/products`, `/admin/orders`
-- **UI**: shadcn/ui + Tailwind + framer-motion. Warm sage/forest-green palette.
+- **UI**: shadcn/ui + Tailwind + framer-motion. Warm cream + forest-green palette.
 - **Guards**: `ProtectedRoute` (auth), `AdminRoute` (role).
 
 ## Workflow
@@ -54,7 +56,7 @@ To push schema changes:
 pnpm --filter @workspace/db run push
 ```
 
-To re-seed:
+To re-seed (truncates products + orders + non-admin users, then reinserts the catalog):
 ```
 cd artifacts/api-server && pnpm exec tsx src/seed.ts
 ```

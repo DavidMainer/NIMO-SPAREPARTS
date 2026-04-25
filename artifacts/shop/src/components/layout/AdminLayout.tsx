@@ -19,7 +19,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <div className="w-64 border-r bg-sidebar text-sidebar-foreground flex flex-col hidden md:flex">
         <div className="p-6">
-          <h2 className="font-serif text-2xl font-bold text-sidebar-primary">Lumen Admin</h2>
+          <h2 className="font-serif text-2xl font-bold text-sidebar-primary uppercase">NIMO Admin</h2>
         </div>
         <nav className="flex-1 px-4 space-y-2">
           {links.map((link) => {
@@ -58,7 +58,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         <header className="md:hidden h-16 border-b flex items-center px-4 bg-background">
-          <h2 className="font-serif text-xl font-bold text-primary">Lumen Admin</h2>
+          <h2 className="font-serif text-xl font-bold text-primary uppercase">NIMO Admin</h2>
         </header>
         <main className="flex-1 p-6 md:p-8 overflow-auto bg-muted/20">
           {children}

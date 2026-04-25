@@ -21,8 +21,8 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/" className="text-2xl font-serif font-bold tracking-tight text-primary">
-            Lumen & Co.
+          <Link href="/" className="text-xl md:text-2xl font-serif font-bold tracking-tight text-primary uppercase">
+            NIMO <span className="hidden sm:inline">Spareparts</span>
           </Link>
           <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
             <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">

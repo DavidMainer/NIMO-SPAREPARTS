@@ -1,14 +1,29 @@
-import { db, usersTable, productsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import {
+  db,
+  usersTable,
+  productsTable,
+  ordersTable,
+  orderItemsTable,
+} from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 async function seed() {
-  console.log("Seeding database...");
+  console.log("Seeding NIMO Spareparts & Automotives...");
 
-  const adminEmail = "admin@lumenco.shop";
+  const adminEmail = "admin@nimoautomotives.com";
   const adminPassword = "admin123";
-  const customerEmail = "demo@lumenco.shop";
-  const customerPassword = "demo1234";
+
+  // Wipe transactional data + non-admin users so the catalog reflects the
+  // current rebrand. Idempotent across re-runs.
+  await db.execute(
+    sql`TRUNCATE TABLE ${orderItemsTable}, ${ordersTable}, ${productsTable} RESTART IDENTITY CASCADE`,
+  );
+  await db.delete(usersTable).where(sql`${usersTable.role} <> 'admin'`);
+  // Remove any stale admins from previous brands
+  await db.execute(
+    sql`DELETE FROM ${usersTable} WHERE ${usersTable.role} = 'admin' AND ${usersTable.email} <> ${adminEmail}`,
+  );
 
   const existingAdmin = await db
     .select()
@@ -16,7 +31,7 @@ async function seed() {
     .where(eq(usersTable.email, adminEmail));
   if (existingAdmin.length === 0) {
     await db.insert(usersTable).values({
-      name: "Lumen Admin",
+      name: "NIMO Admin",
       email: adminEmail,
       passwordHash: await bcrypt.hash(adminPassword, 10),
       role: "admin",
@@ -26,143 +41,111 @@ async function seed() {
     console.log(`  = admin user already exists (${adminEmail})`);
   }
 
-  const existingCustomer = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.email, customerEmail));
-  if (existingCustomer.length === 0) {
-    await db.insert(usersTable).values({
-      name: "Demo Shopper",
-      email: customerEmail,
-      passwordHash: await bcrypt.hash(customerPassword, 10),
-      role: "customer",
-    });
-    console.log(
-      `  + customer user created (${customerEmail} / ${customerPassword})`,
-    );
-  } else {
-    console.log(`  = customer user already exists (${customerEmail})`);
-  }
+  const products = [
+    {
+      name: "Ceramic Brake Pad Set (Front)",
+      description:
+        "Premium ceramic brake pads engineered for low dust, quiet stops, and consistent performance. Set of four. Fits most popular sedans and crossovers.",
+      price: "84.00",
+      image: "/products/brake-pads.png",
+      stock: 42,
+      category: "brakes",
+      featured: true,
+    },
+    {
+      name: "Full Synthetic 5W-30 Engine Oil, 1L",
+      description:
+        "High-performance fully synthetic motor oil. Superior wear protection, improved fuel efficiency, and reliable cold-start performance.",
+      price: "18.50",
+      image: "/products/engine-oil.png",
+      stock: 120,
+      category: "fluids",
+      featured: true,
+    },
+    {
+      name: "Iridium Spark Plug Set (4)",
+      description:
+        "Long-life iridium spark plugs. Cleaner combustion, smoother idle, and improved throttle response. Set of four.",
+      price: "32.00",
+      image: "/products/spark-plugs.png",
+      stock: 86,
+      category: "ignition",
+      featured: true,
+    },
+    {
+      name: "12V Maintenance-Free Car Battery",
+      description:
+        "Sealed 12V lead-acid battery, 60Ah. Strong cold-cranking amps, vibration-resistant case, ready to install.",
+      price: "169.00",
+      image: "/products/car-battery.png",
+      stock: 18,
+      category: "electrical",
+      featured: true,
+    },
+    {
+      name: "High-Flow Engine Air Filter",
+      description:
+        "Pleated high-flow air filter that improves airflow while trapping dirt and debris. Direct OEM replacement.",
+      price: "22.00",
+      image: "/products/air-filter.png",
+      stock: 95,
+      category: "filtration",
+      featured: false,
+    },
+    {
+      name: "LED Headlight Bulb Pair (H7)",
+      description:
+        "6500K cool-white LED headlight bulbs. Plug-and-play, 50,000-hour lifespan, dramatically brighter than halogen.",
+      price: "58.00",
+      image: "/products/headlight-bulbs.png",
+      stock: 64,
+      category: "lighting",
+      featured: false,
+    },
+    {
+      name: "17\" Alloy Wheel with All-Season Tire",
+      description:
+        "Lightweight gloss-black alloy wheel pre-mounted with a premium all-season tire. Sold individually. Balanced and ready to fit.",
+      price: "289.00",
+      image: "/products/wheel-tire.png",
+      stock: 12,
+      category: "wheels",
+      featured: false,
+    },
+    {
+      name: "Front Coil-Over Shock Absorber",
+      description:
+        "Gas-charged coil-over strut assembly. Restores ride comfort and handling. Sold individually; replace as a pair for best results.",
+      price: "149.00",
+      image: "/products/shock-absorber.png",
+      stock: 24,
+      category: "suspension",
+      featured: false,
+    },
+    {
+      name: "All-Season Wiper Blade Pair",
+      description:
+        "Beam-style all-season wiper blades. Streak-free wipes in rain, sleet, and snow. Easy clip-on installation.",
+      price: "26.50",
+      image: "/products/wiper-blades.png",
+      stock: 110,
+      category: "exterior",
+      featured: false,
+    },
+    {
+      name: "Engine Timing Belt Kit",
+      description:
+        "OEM-spec reinforced timing belt with idler pulley. Replace at manufacturer-recommended intervals to prevent costly engine damage.",
+      price: "74.00",
+      image: "/products/timing-belt.png",
+      stock: 33,
+      category: "engine",
+      featured: false,
+    },
+  ];
 
-  const existingProducts = await db.select().from(productsTable);
-  if (existingProducts.length === 0) {
-    const products = [
-      {
-        name: "Stoneware Pour-Over Carafe",
-        description:
-          "Hand-thrown stoneware carafe with a soft matte glaze. Designed for slow mornings and quiet conversation, it pours cleanly and feels balanced in the hand.",
-        price: "68.00",
-        image:
-          "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1200&q=80",
-        stock: 24,
-        category: "kitchen",
-        featured: true,
-      },
-      {
-        name: "Linen Apron, Dune",
-        description:
-          "Heavyweight European linen apron in a warm dune tone. Cross-back straps, deep front pocket, softens with every wash.",
-        price: "82.00",
-        image:
-          "https://images.unsplash.com/photo-1556228852-80b6e5eeff06?auto=format&fit=crop&w=1200&q=80",
-        stock: 18,
-        category: "textiles",
-        featured: true,
-      },
-      {
-        name: "Brass Table Lamp, Halo",
-        description:
-          "A small solid-brass table lamp with a hand-blown opal shade. Casts a warm, low pool of light — ideal for nightstands and reading nooks.",
-        price: "245.00",
-        image:
-          "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=80",
-        stock: 9,
-        category: "lighting",
-        featured: true,
-      },
-      {
-        name: "Speckled Ceramic Bowl Set (4)",
-        description:
-          "A set of four wheel-thrown bowls in a speckled oat glaze. Microwave and dishwasher safe; small variations are part of the craft.",
-        price: "96.00",
-        image:
-          "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=80",
-        stock: 22,
-        category: "ceramics",
-        featured: true,
-      },
-      {
-        name: "Beechwood Cooking Spoons (3)",
-        description:
-          "A trio of beechwood spoons — flat, slotted, and rounded — finished with food-safe oil. Light, strong, and quietly beautiful.",
-        price: "38.00",
-        image:
-          "https://images.unsplash.com/photo-1583744946564-b52ac1c389c8?auto=format&fit=crop&w=1200&q=80",
-        stock: 35,
-        category: "kitchen",
-        featured: false,
-      },
-      {
-        name: "Waffle Cotton Throw, Clay",
-        description:
-          "Soft waffle-weave cotton throw in a deep clay tone. Generously sized for the sofa or the foot of the bed.",
-        price: "118.00",
-        image:
-          "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80",
-        stock: 14,
-        category: "textiles",
-        featured: false,
-      },
-      {
-        name: "Hand-Blown Drinking Glasses (6)",
-        description:
-          "A set of six hand-blown glasses with a subtle ripple. Each is one of a kind. Holds 10 oz comfortably.",
-        price: "72.00",
-        image:
-          "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80",
-        stock: 27,
-        category: "kitchen",
-        featured: false,
-      },
-      {
-        name: "Olive Wood Cutting Board",
-        description:
-          "A solid olive wood board with rich, swirling grain. No two are alike. Perfect for serving cheese, charcuterie, or a quiet evening loaf.",
-        price: "84.00",
-        image:
-          "https://images.unsplash.com/photo-1591194686379-30af43820844?auto=format&fit=crop&w=1200&q=80",
-        stock: 16,
-        category: "kitchen",
-        featured: false,
-      },
-      {
-        name: "Travertine Catchall Tray",
-        description:
-          "A small carved travertine tray for keys, jewelry, or small trinkets. Cool to the touch and warmly textured.",
-        price: "54.00",
-        image:
-          "https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=1200&q=80",
-        stock: 31,
-        category: "accessories",
-        featured: false,
-      },
-      {
-        name: "Linen Bedding Set, Sand",
-        description:
-          "Stonewashed European linen sheet set in a soft sand tone. Includes flat sheet, fitted sheet, and two pillowcases.",
-        price: "298.00",
-        image:
-          "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=80",
-        stock: 7,
-        category: "textiles",
-        featured: false,
-      },
-    ];
-    await db.insert(productsTable).values(products);
-    console.log(`  + ${products.length} products created`);
-  } else {
-    console.log(`  = ${existingProducts.length} products already exist`);
-  }
+  await db.insert(productsTable).values(products);
+  console.log(`  + ${products.length} products created`);
 
   console.log("Seed complete.");
   process.exit(0);
