@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Response } from "express";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { eq, ilike, or, and, desc, type SQL } from "drizzle-orm";
 import { db, productsTable, type Product } from "@workspace/db";
 import type { AuthenticatedRequest } from "../lib/auth";
 
@@ -23,23 +23,30 @@ router.get(
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const search =
       typeof req.query["search"] === "string" ? req.query["search"].trim() : "";
+    const category =
+      typeof req.query["category"] === "string"
+        ? req.query["category"].trim()
+        : "";
 
-    const rows = search
-      ? await db
-          .select()
-          .from(productsTable)
-          .where(
-            or(
-              ilike(productsTable.name, `%${search}%`),
-              ilike(productsTable.description, `%${search}%`),
-              ilike(productsTable.category, `%${search}%`),
-            ),
-          )
-          .orderBy(desc(productsTable.createdAt))
-      : await db
-          .select()
-          .from(productsTable)
-          .orderBy(desc(productsTable.createdAt));
+    const conditions: SQL[] = [];
+    if (search) {
+      const searchClause = or(
+        ilike(productsTable.name, `%${search}%`),
+        ilike(productsTable.description, `%${search}%`),
+        ilike(productsTable.category, `%${search}%`),
+      );
+      if (searchClause) conditions.push(searchClause);
+    }
+    if (category) {
+      conditions.push(eq(productsTable.category, category));
+    }
+
+    const baseQuery = db.select().from(productsTable);
+    const filtered =
+      conditions.length > 0
+        ? baseQuery.where(and(...conditions))
+        : baseQuery;
+    const rows = await filtered.orderBy(desc(productsTable.createdAt));
 
     res.json(rows.map(serializeProduct));
   },

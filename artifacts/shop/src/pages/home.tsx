@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useListProducts, useListFeaturedProducts } from "@workspace/api-client-react";
 import { Search, ArrowRight } from "lucide-react";
@@ -11,33 +11,62 @@ import { motion } from "framer-motion";
 export default function Home() {
   const searchParams = new URLSearchParams(window.location.search);
   const initialSearch = searchParams.get("search") || "";
+  const initialCategory = searchParams.get("category") || "";
   const [search, setSearch] = useState(initialSearch);
+  const [category, setCategory] = useState(initialCategory);
   const [, setLocation] = useLocation();
 
   const { data: featuredProducts, isLoading: featuredLoading } = useListFeaturedProducts();
-  const { data: searchResults, isLoading: searchLoading } = useListProducts({ search: search || undefined });
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const url = new URL(window.location.href);
-    if (search) {
-      url.searchParams.set("search", search);
-    } else {
-      url.searchParams.delete("search");
+  const { data: filteredProducts, isLoading: searchLoading } = useListProducts({
+    search: search || undefined,
+    category: category || undefined,
+  });
+
+  const { data: allProducts } = useListProducts({});
+
+  const categories = useMemo(() => {
+    if (!allProducts) return [] as { name: string; count: number }[];
+    const counts = new Map<string, number>();
+    for (const p of allProducts) {
+      counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
     }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [allProducts]);
+
+  const updateUrl = (next: { search?: string; category?: string }) => {
+    const url = new URL(window.location.href);
+    const nextSearch = next.search ?? search;
+    const nextCategory = next.category ?? category;
+    if (nextSearch) url.searchParams.set("search", nextSearch);
+    else url.searchParams.delete("search");
+    if (nextCategory) url.searchParams.set("category", nextCategory);
+    else url.searchParams.delete("category");
     setLocation(url.pathname + url.search);
   };
 
-  const isSearching = search.length > 0;
-  const displayProducts = isSearching ? searchResults : searchResults?.slice(0, 12);
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateUrl({ search });
+  };
+
+  const handleSelectCategory = (next: string) => {
+    setCategory(next);
+    updateUrl({ category: next });
+  };
+
+  const isFiltering = search.length > 0 || category.length > 0;
+  const displayProducts = isFiltering ? filteredProducts : filteredProducts?.slice(0, 12);
 
   return (
     <div className="flex flex-col min-h-screen">
-      {!isSearching && (
+      {!isFiltering && (
         <section className="relative bg-muted py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(0,0,0,0.15) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
           <div className="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-12">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
@@ -58,7 +87,7 @@ export default function Home() {
                 </Button>
               </div>
             </motion.div>
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
@@ -76,21 +105,27 @@ export default function Home() {
       )}
 
       <div className="container mx-auto px-4 py-16">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-8">
           <div>
             <h2 className="text-3xl font-serif font-bold mb-2">
-              {isSearching ? `Search Results for "${search}"` : "Shop the Catalog"}
+              {search
+                ? `Search Results for "${search}"`
+                : category
+                ? `${category.charAt(0).toUpperCase() + category.slice(1)}`
+                : "Shop the Catalog"}
             </h2>
             <p className="text-muted-foreground">
-              {isSearching ? `Found ${searchResults?.length || 0} products` : "Quality parts for every make and model."}
+              {isFiltering
+                ? `Found ${filteredProducts?.length ?? 0} product${(filteredProducts?.length ?? 0) === 1 ? "" : "s"}`
+                : "Quality parts for every make and model."}
             </p>
           </div>
-          
+
           <form onSubmit={handleSearch} className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
+            <Input
               type="search"
-              placeholder="Search products..." 
+              placeholder="Search products..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 rounded-full bg-muted/50 border-muted focus-visible:ring-primary/20"
@@ -98,62 +133,116 @@ export default function Home() {
           </form>
         </div>
 
-        {searchLoading || featuredLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="animate-pulse space-y-4">
-                <div className="aspect-square bg-muted rounded-xl" />
-                <div className="h-4 bg-muted rounded w-2/3" />
-                <div className="h-4 bg-muted rounded w-1/3" />
+        <div className="flex flex-col md:flex-row gap-10">
+          <aside className="md:w-56 shrink-0">
+            <div className="md:sticky md:top-24">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
+                Categories
+              </h3>
+              <nav className="flex md:flex-col flex-wrap gap-2">
+                <button
+                  onClick={() => handleSelectCategory("")}
+                  className={`text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                    category === ""
+                      ? "bg-primary/10 text-primary font-medium"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  All products
+                  {allProducts && (
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {allProducts.length}
+                    </span>
+                  )}
+                </button>
+                {categories.map((c) => (
+                  <button
+                    key={c.name}
+                    onClick={() => handleSelectCategory(c.name)}
+                    className={`text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize ${
+                      category === c.name
+                        ? "bg-primary/10 text-primary font-medium"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {c.name}
+                    <span className="ml-2 text-xs text-muted-foreground">{c.count}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          <div className="flex-1">
+            {searchLoading || featuredLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="animate-pulse space-y-4">
+                    <div className="aspect-square bg-muted rounded-xl" />
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                    <div className="h-4 bg-muted rounded w-1/3" />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        ) : displayProducts?.length === 0 ? (
-          <div className="text-center py-24 bg-muted/30 rounded-2xl border border-dashed">
-            <h3 className="text-lg font-medium text-foreground mb-2">No products found</h3>
-            <p className="text-muted-foreground mb-6">We couldn't find anything matching your search.</p>
-            <Button variant="outline" onClick={() => { setSearch(""); setLocation("/"); }}>
-              Clear Search
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
-            {displayProducts?.map((product, i) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-              >
-                <Link href={`/products/${product.id}`} className="group block h-full">
-                  <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-muted mb-4">
-                    <img 
-                      src={product.image} 
-                      alt={product.name}
-                      className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
-                    />
-                    {product.stock === 0 && (
-                      <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
-                        <Badge variant="secondary" className="bg-background text-foreground uppercase tracking-widest">Out of Stock</Badge>
+            ) : displayProducts?.length === 0 ? (
+              <div className="text-center py-24 bg-muted/30 rounded-2xl border border-dashed">
+                <h3 className="text-lg font-medium text-foreground mb-2">No products found</h3>
+                <p className="text-muted-foreground mb-6">
+                  We couldn't find anything matching your filters.
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("");
+                    setLocation("/");
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-12">
+                {displayProducts?.map((product, i) => (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: i * 0.05 }}
+                  >
+                    <Link href={`/products/${product.id}`} className="group block h-full">
+                      <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-muted mb-4">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {product.stock === 0 && (
+                          <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
+                            <Badge variant="secondary" className="bg-background text-foreground uppercase tracking-widest">
+                              Out of Stock
+                            </Badge>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between items-start gap-2">
-                      <h3 className="font-medium text-foreground group-hover:text-primary transition-colors leading-tight">
-                        {product.name}
-                      </h3>
-                      <span className="font-medium text-foreground whitespace-nowrap">
-                        ${product.price.toFixed(2)}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground capitalize">{product.category}</p>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+                      <div className="space-y-1">
+                        <div className="flex justify-between items-start gap-2">
+                          <h3 className="font-medium text-foreground group-hover:text-primary transition-colors leading-tight">
+                            {product.name}
+                          </h3>
+                          <span className="font-medium text-foreground whitespace-nowrap">
+                            ${product.price.toFixed(2)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground capitalize">{product.category}</p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -59,6 +59,7 @@ export const GetCurrentUserResponse = zod.object({
  */
 export const ListProductsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
+  category: zod.coerce.string().optional(),
 });
 
 export const ListProductsResponseItem = zod.object({

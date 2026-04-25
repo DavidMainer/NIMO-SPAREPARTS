@@ -143,4 +143,5 @@ export interface AdminStats {
 
 export type ListProductsParams = {
   search?: string;
+  category?: string;
 };
