@@ -11,8 +11,14 @@ import bcrypt from "bcryptjs";
 async function seed() {
   console.log("Seeding NIMO Spareparts & Automotives...");
 
-  const adminEmail = "admin@nimoautomotives.com";
-  const adminPassword = "admin123";
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword) {
+    throw new Error(
+      "ADMIN_EMAIL and ADMIN_PASSWORD must be set to seed the admin account.",
+    );
+  }
 
   // Wipe transactional data + non-admin users so the catalog reflects the
   // current rebrand. Idempotent across re-runs.
@@ -36,7 +42,7 @@ async function seed() {
       passwordHash: await bcrypt.hash(adminPassword, 10),
       role: "admin",
     });
-    console.log(`  + admin user created (${adminEmail} / ${adminPassword})`);
+    console.log(`  + admin user created (${adminEmail})`);
   } else {
     console.log(`  = admin user already exists (${adminEmail})`);
   }

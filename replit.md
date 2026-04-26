@@ -4,9 +4,8 @@ A full-stack ecommerce web app for selling automotive spare parts and accessorie
 
 ## Admin account
 
-Seeded automatically on `pnpm exec tsx artifacts/api-server/src/seed.ts`:
-
-- **Admin** — `admin@nimoautomotives.com` / `admin123`
+Admin account is created during database seeding (dev only).
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running `pnpm exec tsx artifacts/api-server/src/seed.ts`.
 
 Customers register and log in for real (no demo customer is seeded).
 
@@ -70,3 +69,5 @@ cd artifacts/api-server && pnpm exec tsx src/seed.ts
 ## Environment variables
 - `DATABASE_URL` — PostgreSQL connection (provisioned).
 - `SESSION_SECRET` — JWT signing secret (already configured).
+- `ADMIN_EMAIL` — Admin account email used by the seed script.
+- `ADMIN_PASSWORD` — Admin account password used by the seed script.

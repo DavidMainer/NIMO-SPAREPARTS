@@ -108,12 +108,6 @@ export default function Login() {
             >
               {loginMutation.isPending ? "Signing in..." : "Sign in"}
             </Button>
-            
-            {/* Admin demo credentials helper */}
-            <div className="mt-6 text-center text-xs text-muted-foreground bg-muted/50 p-4 rounded-lg">
-              <p className="font-medium mb-1">Admin Access</p>
-              <p>admin@nimoautomotives.com / admin123</p>
-            </div>
           </form>
         </Form>
       </div>

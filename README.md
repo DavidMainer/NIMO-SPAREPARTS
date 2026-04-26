@@ -1,12 +1,7 @@
-# Shop-Sphere Development Credentials
+# Shop-Sphere
 
-> **⚠️ For Development Only** — Do not expose in production
+Admin account is created during database seeding (dev only).
 
-## Admin Account
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running:
 
-| Field | Value |
-|-------|-------|
-| Email | admin@nimoautomotives.com |
-| Password | admin123 |
-
-This account is seeded automatically when running the database seed script.
+`pnpm exec tsx artifacts/api-server/src/seed.ts`
