@@ -1,0 +1,140 @@
+You are working on a full-stack ecommerce system:
+
+NIMO Spareparts & Automotives
+Tech stack: React (Vite) frontend + Express backend + PostgreSQL + JWT auth + Drizzle ORM + shadcn/ui + Tailwind.
+
+The project already exists. Do NOT rebuild from scratch. Extend and fix carefully without breaking existing structure.
+
+Monorepo structure must remain:
+
+artifacts/shop → frontend (customer + admin UI)
+artifacts/api-server → backend API
+lib/ → shared schemas, API client, DB layer
+🎨 1. FRONTEND STYLING FIX
+Ensure Tailwind CSS is properly connected and working
+Ensure global CSS file is imported once in app entry
+Fix all styling issues across UI (home, products, checkout, admin)
+Ensure shadcn/ui components render correctly
+Fix spacing, typography, responsiveness, and layout alignment
+Ensure featured products, categories, and search sections display correctly
+🔐 2. ADMIN HIDDEN LOGIN SYSTEM
+
+On the homepage footer under:
+
+Privacy Policy
+Terms of Service
+
+Add a hidden trigger labeled:
+
+"ALPH"
+
+Behavior:
+Requires 4 clicks to activate
+After 4 clicks → redirect to admin login page
+Admin login:
+Separate login page from customer login
+Secure and role-based (admin only)
+Must not be publicly obvious or easily accessible
+📄 3. PRIVACY POLICY + TERMS
+
+Generate full professional text content for:
+
+Privacy Policy
+Terms of Service
+
+Requirements:
+
+Proper legal/ecommerce formatting
+Realistic full paragraphs (not placeholders)
+Must include data usage, cookies, orders, payments, and user rights
+📞 4. CONTACT INFO UPDATE
+
+Update footer contact section:
+
+0725218828
+0722886402
+
+Make numbers clickable (tel: links for mobile).
+
+🌐 5. SOCIAL MEDIA SYSTEM (ADMIN CONTROLLED)
+Admin can add/edit social media links
+Supports:
+Facebook
+Instagram
+X (Twitter)
+WhatsApp
+
+Requirements:
+
+Stored in database
+Editable via admin panel
+Automatically updates frontend footer
+🔐 6. ADMIN PROFILE MANAGEMENT
+
+Admin must be able to:
+
+Change email
+Change password
+
+Requirements:
+
+Passwords must be hashed
+Session/JWT must refresh after changes
+Secure validation required
+📦 7. ORDER TRACKING + CHAT SYSTEM
+Order management:
+Admin can view all orders
+Each order includes customer + items + status
+Add feature:
+
+"Initiate Transfer of Order"
+
+When clicked:
+
+Opens a chat interface per order
+Chat system requirements:
+WhatsApp-style mini chat UI
+Admin and customer can communicate
+Used for:
+pickup instructions
+delivery coordination
+order updates
+Messages stored in database per order
+Must support real-time or polling updates
+📊 8. ADMIN ANALYTICS DASHBOARD
+
+Admin panel must include:
+
+Daily website visitors tracking
+Logged-in users tracking
+Active sessions
+Order statistics (daily/weekly)
+🧠 9. ADMIN CONTROL FEATURES
+
+Admin must be able to:
+
+Add/edit/delete products (existing system must be fixed if broken)
+Change homepage background dynamically (stored in DB)
+Updates must reflect immediately on frontend
+Manage social links
+Manage orders and chat system
+⚠️ 10. SECURITY REQUIREMENTS
+Protect all admin routes with JWT + role verification
+Admin panel must not be publicly exposed
+API endpoints must enforce authentication
+Sensitive data must not be exposed in frontend
+🎯 FINAL GOAL
+
+Deliver a fully functional ecommerce platform where:
+
+Customers can browse and purchase products
+Admin controls all system operations:
+products
+orders
+chats
+analytics
+UI customization
+social media links
+account settings
+
+System must remain stable, scalable, and consistent with existing architecture.

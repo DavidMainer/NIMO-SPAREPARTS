@@ -18,6 +18,12 @@ tags:
     description: Shopping cart
   - name: orders
     description: Customer orders
+  - name: messages
+    description: Order chat messages
+  - name: settings
+    description: Site settings
+  - name: analytics
+    description: Visit analytics
   - name: admin
     description: Admin operations
 paths:
@@ -98,6 +104,186 @@ paths:
                 $ref: "#/components/schemas/User"
         "401":
           description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update the current user's profile (email and/or password)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Profile updated; returns a fresh token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /settings/public:
+    get:
+      operationId: getPublicSettings
+      tags: [settings]
+      summary: Get publicly visible site settings (socials, contact, hero)
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSettings"
+
+  /admin/settings:
+    get:
+      operationId: adminGetSettings
+      tags: [admin]
+      summary: Get all site settings (admin only)
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSettings"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: adminUpdateSettings
+      tags: [admin]
+      summary: Replace site settings (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSettings"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{id}/messages:
+    get:
+      operationId: listOrderMessages
+      tags: [messages]
+      summary: List chat messages for an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderMessage"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: sendOrderMessage
+      tags: [messages]
+      summary: Send a chat message on an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderMessage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics/visit:
+    post:
+      operationId: trackVisit
+      tags: [analytics]
+      summary: Record a page visit (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrackVisitRequest"
+      responses:
+        "204":
+          description: Recorded
+
+  /admin/analytics:
+    get:
+      operationId: adminGetAnalytics
+      tags: [admin]
+      summary: Get analytics dashboard data (admin only)
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -606,7 +792,7 @@ components:
           type: number
         status:
           type: string
-          enum: [pending, shipped, delivered]
+          enum: [pending, processing, shipped, delivered, cancelled]
         shippingAddress:
           type: string
         createdAt:
@@ -632,9 +818,159 @@ components:
       properties:
         status:
           type: string
-          enum: [pending, shipped, delivered]
+          enum: [pending, processing, shipped, delivered, cancelled]
       required:
         - status
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
+
+    PublicSettings:
+      type: object
+      properties:
+        contactPhone1:
+          type: string
+        contactPhone2:
+          type: string
+        contactEmail:
+          type: string
+        socialFacebook:
+          type: string
+        socialInstagram:
+          type: string
+        socialTwitter:
+          type: string
+        socialWhatsapp:
+          type: string
+        heroImage:
+          type: string
+      required:
+        - contactPhone1
+        - contactPhone2
+        - contactEmail
+        - socialFacebook
+        - socialInstagram
+        - socialTwitter
+        - socialWhatsapp
+        - heroImage
+
+    UpdateSettingsBody:
+      type: object
+      properties:
+        contactPhone1:
+          type: string
+        contactPhone2:
+          type: string
+        contactEmail:
+          type: string
+        socialFacebook:
+          type: string
+        socialInstagram:
+          type: string
+        socialTwitter:
+          type: string
+        socialWhatsapp:
+          type: string
+        heroImage:
+          type: string
+
+    OrderMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderRole:
+          type: string
+          enum: [customer, admin]
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - orderId
+        - senderId
+        - senderName
+        - senderRole
+        - body
+        - createdAt
+
+    SendMessageBody:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+      required:
+        - body
+
+    TrackVisitRequest:
+      type: object
+      properties:
+        path:
+          type: string
+        sessionId:
+          type: string
+      required:
+        - path
+        - sessionId
+
+    AnalyticsDailyPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        visits:
+          type: integer
+        orders:
+          type: integer
+      required:
+        - date
+        - visits
+        - orders
+
+    AdminAnalytics:
+      type: object
+      properties:
+        visitsToday:
+          type: integer
+        visitsLast7Days:
+          type: integer
+        activeSessions:
+          type: integer
+        loggedInUsers:
+          type: integer
+        ordersToday:
+          type: integer
+        ordersLast7Days:
+          type: integer
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalyticsDailyPoint"
+      required:
+        - visitsToday
+        - visitsLast7Days
+        - activeSessions
+        - loggedInUsers
+        - ordersToday
+        - ordersLast7Days
+        - daily
 
     AdminStats:
       type: object

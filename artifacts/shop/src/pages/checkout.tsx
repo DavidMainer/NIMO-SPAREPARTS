@@ -45,7 +45,7 @@ export default function Checkout() {
       
       clear();
       toast.success("Order placed successfully!");
-      setLocation(`/orders/${order.id}`);
+      setLocation(`/order-confirmation/${order.id}`);
     } catch (error: any) {
       toast.error("Failed to place order", {
         description: error?.message || "Please try again"

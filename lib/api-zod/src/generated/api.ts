@@ -55,6 +55,138 @@ export const GetCurrentUserResponse = zod.object({
 });
 
 /**
+ * @summary Update the current user's profile (email and/or password)
+ */
+export const updateProfileBodyNewPasswordMin = 6;
+
+export const UpdateProfileBody = zod.object({
+  email: zod.string().optional(),
+  currentPassword: zod.string().optional(),
+  newPassword: zod.string().min(updateProfileBodyNewPasswordMin).optional(),
+});
+
+export const UpdateProfileResponse = zod.object({
+  token: zod.string(),
+  user: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    email: zod.string(),
+    role: zod.enum(["customer", "admin"]),
+  }),
+});
+
+/**
+ * @summary Get publicly visible site settings (socials, contact, hero)
+ */
+export const GetPublicSettingsResponse = zod.object({
+  contactPhone1: zod.string(),
+  contactPhone2: zod.string(),
+  contactEmail: zod.string(),
+  socialFacebook: zod.string(),
+  socialInstagram: zod.string(),
+  socialTwitter: zod.string(),
+  socialWhatsapp: zod.string(),
+  heroImage: zod.string(),
+});
+
+/**
+ * @summary Get all site settings (admin only)
+ */
+export const AdminGetSettingsResponse = zod.object({
+  contactPhone1: zod.string(),
+  contactPhone2: zod.string(),
+  contactEmail: zod.string(),
+  socialFacebook: zod.string(),
+  socialInstagram: zod.string(),
+  socialTwitter: zod.string(),
+  socialWhatsapp: zod.string(),
+  heroImage: zod.string(),
+});
+
+/**
+ * @summary Replace site settings (admin only)
+ */
+export const AdminUpdateSettingsBody = zod.object({
+  contactPhone1: zod.string().optional(),
+  contactPhone2: zod.string().optional(),
+  contactEmail: zod.string().optional(),
+  socialFacebook: zod.string().optional(),
+  socialInstagram: zod.string().optional(),
+  socialTwitter: zod.string().optional(),
+  socialWhatsapp: zod.string().optional(),
+  heroImage: zod.string().optional(),
+});
+
+export const AdminUpdateSettingsResponse = zod.object({
+  contactPhone1: zod.string(),
+  contactPhone2: zod.string(),
+  contactEmail: zod.string(),
+  socialFacebook: zod.string(),
+  socialInstagram: zod.string(),
+  socialTwitter: zod.string(),
+  socialWhatsapp: zod.string(),
+  heroImage: zod.string(),
+});
+
+/**
+ * @summary List chat messages for an order
+ */
+export const ListOrderMessagesParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListOrderMessagesResponseItem = zod.object({
+  id: zod.number(),
+  orderId: zod.number(),
+  senderId: zod.number(),
+  senderName: zod.string(),
+  senderRole: zod.enum(["customer", "admin"]),
+  body: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const ListOrderMessagesResponse = zod.array(
+  ListOrderMessagesResponseItem,
+);
+
+/**
+ * @summary Send a chat message on an order
+ */
+export const SendOrderMessageParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SendOrderMessageBody = zod.object({
+  body: zod.string().min(1),
+});
+
+/**
+ * @summary Record a page visit (public)
+ */
+export const TrackVisitBody = zod.object({
+  path: zod.string(),
+  sessionId: zod.string(),
+});
+
+/**
+ * @summary Get analytics dashboard data (admin only)
+ */
+export const AdminGetAnalyticsResponse = zod.object({
+  visitsToday: zod.number(),
+  visitsLast7Days: zod.number(),
+  activeSessions: zod.number(),
+  loggedInUsers: zod.number(),
+  ordersToday: zod.number(),
+  ordersLast7Days: zod.number(),
+  daily: zod.array(
+    zod.object({
+      date: zod.string(),
+      visits: zod.number(),
+      orders: zod.number(),
+    }),
+  ),
+});
+
+/**
  * @summary List all products
  */
 export const ListProductsQueryParams = zod.object({
@@ -118,7 +250,13 @@ export const ListMyOrdersResponseItem = zod.object({
   userName: zod.string(),
   userEmail: zod.string(),
   totalPrice: zod.number(),
-  status: zod.enum(["pending", "shipped", "delivered"]),
+  status: zod.enum([
+    "pending",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
   shippingAddress: zod.string(),
   createdAt: zod.coerce.date(),
   items: zod.array(
@@ -161,7 +299,13 @@ export const GetOrderResponse = zod.object({
   userName: zod.string(),
   userEmail: zod.string(),
   totalPrice: zod.number(),
-  status: zod.enum(["pending", "shipped", "delivered"]),
+  status: zod.enum([
+    "pending",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
   shippingAddress: zod.string(),
   createdAt: zod.coerce.date(),
   items: zod.array(
@@ -234,7 +378,13 @@ export const AdminListOrdersResponseItem = zod.object({
   userName: zod.string(),
   userEmail: zod.string(),
   totalPrice: zod.number(),
-  status: zod.enum(["pending", "shipped", "delivered"]),
+  status: zod.enum([
+    "pending",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
   shippingAddress: zod.string(),
   createdAt: zod.coerce.date(),
   items: zod.array(
@@ -258,7 +408,13 @@ export const AdminUpdateOrderStatusParams = zod.object({
 });
 
 export const AdminUpdateOrderStatusBody = zod.object({
-  status: zod.enum(["pending", "shipped", "delivered"]),
+  status: zod.enum([
+    "pending",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
 });
 
 export const AdminUpdateOrderStatusResponse = zod.object({
@@ -267,7 +423,13 @@ export const AdminUpdateOrderStatusResponse = zod.object({
   userName: zod.string(),
   userEmail: zod.string(),
   totalPrice: zod.number(),
-  status: zod.enum(["pending", "shipped", "delivered"]),
+  status: zod.enum([
+    "pending",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ]),
   shippingAddress: zod.string(),
   createdAt: zod.coerce.date(),
   items: zod.array(

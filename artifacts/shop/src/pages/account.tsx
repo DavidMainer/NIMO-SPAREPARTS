@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useListMyOrders, useGetCurrentUser } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Package, User } from "lucide-react";
 
 export default function Account() {

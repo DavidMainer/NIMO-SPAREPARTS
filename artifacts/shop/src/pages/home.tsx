@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useListProducts, useListFeaturedProducts } from "@workspace/api-client-react";
+import {
+  useListProducts,
+  useListFeaturedProducts,
+  useGetPublicSettings,
+} from "@workspace/api-client-react";
 import { Search, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +20,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
 
   const { data: featuredProducts, isLoading: featuredLoading } = useListFeaturedProducts();
+  const { data: settings } = useGetPublicSettings();
 
   const { data: filteredProducts, isLoading: searchLoading } = useListProducts({
     search: search || undefined,
@@ -92,12 +97,22 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="flex-1 w-full"
             >
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl relative bg-background grid grid-cols-2 grid-rows-2 gap-2 p-2">
-                <img src="/products/wheel-tire.png" alt="Alloy wheel" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
-                <img src="/products/car-battery.png" alt="Car battery" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
-                <img src="/products/engine-oil.png" alt="Engine oil" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
-                <img src="/products/brake-pads.png" alt="Brake pads" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
-              </div>
+              {settings?.heroImage ? (
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-background">
+                  <img
+                    src={settings.heroImage}
+                    alt="Hero"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl relative bg-background grid grid-cols-2 grid-rows-2 gap-2 p-2">
+                  <img src="/products/wheel-tire.png" alt="Alloy wheel" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                  <img src="/products/car-battery.png" alt="Car battery" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                  <img src="/products/engine-oil.png" alt="Engine oil" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                  <img src="/products/brake-pads.png" alt="Brake pads" className="w-full h-full object-contain bg-muted/40 rounded-xl" />
+                </div>
+              )}
             </motion.div>
           </div>
         </section>

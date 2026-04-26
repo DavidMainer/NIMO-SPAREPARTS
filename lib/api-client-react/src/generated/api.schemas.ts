@@ -101,8 +101,10 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
 export const OrderStatus = {
   pending: "pending",
+  processing: "processing",
   shipped: "shipped",
   delivered: "delivered",
+  cancelled: "cancelled",
 } as const;
 
 export interface Order {
@@ -122,12 +124,87 @@ export type UpdateOrderStatusBodyStatus =
 
 export const UpdateOrderStatusBodyStatus = {
   pending: "pending",
+  processing: "processing",
   shipped: "shipped",
   delivered: "delivered",
+  cancelled: "cancelled",
 } as const;
 
 export interface UpdateOrderStatusBody {
   status: UpdateOrderStatusBodyStatus;
+}
+
+export interface UpdateProfileRequest {
+  email?: string;
+  currentPassword?: string;
+  /** @minLength 6 */
+  newPassword?: string;
+}
+
+export interface PublicSettings {
+  contactPhone1: string;
+  contactPhone2: string;
+  contactEmail: string;
+  socialFacebook: string;
+  socialInstagram: string;
+  socialTwitter: string;
+  socialWhatsapp: string;
+  heroImage: string;
+}
+
+export interface UpdateSettingsBody {
+  contactPhone1?: string;
+  contactPhone2?: string;
+  contactEmail?: string;
+  socialFacebook?: string;
+  socialInstagram?: string;
+  socialTwitter?: string;
+  socialWhatsapp?: string;
+  heroImage?: string;
+}
+
+export type OrderMessageSenderRole =
+  (typeof OrderMessageSenderRole)[keyof typeof OrderMessageSenderRole];
+
+export const OrderMessageSenderRole = {
+  customer: "customer",
+  admin: "admin",
+} as const;
+
+export interface OrderMessage {
+  id: number;
+  orderId: number;
+  senderId: number;
+  senderName: string;
+  senderRole: OrderMessageSenderRole;
+  body: string;
+  createdAt: string;
+}
+
+export interface SendMessageBody {
+  /** @minLength 1 */
+  body: string;
+}
+
+export interface TrackVisitRequest {
+  path: string;
+  sessionId: string;
+}
+
+export interface AnalyticsDailyPoint {
+  date: string;
+  visits: number;
+  orders: number;
+}
+
+export interface AdminAnalytics {
+  visitsToday: number;
+  visitsLast7Days: number;
+  activeSessions: number;
+  loggedInUsers: number;
+  ordersToday: number;
+  ordersLast7Days: number;
+  daily: AnalyticsDailyPoint[];
 }
 
 export interface AdminStats {

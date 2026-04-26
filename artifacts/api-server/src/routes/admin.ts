@@ -177,7 +177,7 @@ router.get(
       .select({
         total: sql<string>`count(*)::text`,
         revenue: sql<string>`coalesce(sum(${ordersTable.totalPrice}), 0)::text`,
-        pending: sql<string>`sum(case when ${ordersTable.status} = 'pending' then 1 else 0 end)::text`,
+        pending: sql<string>`sum(case when ${ordersTable.status} in ('pending', 'processing') then 1 else 0 end)::text`,
         shipped: sql<string>`sum(case when ${ordersTable.status} = 'shipped' then 1 else 0 end)::text`,
         delivered: sql<string>`sum(case when ${ordersTable.status} = 'delivered' then 1 else 0 end)::text`,
       })

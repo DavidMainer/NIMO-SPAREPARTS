@@ -4,7 +4,8 @@ import { useGetOrder, getGetOrderQueryKey } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, CheckCircle2, Package, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Package, Truck, XCircle, Loader2 } from "lucide-react";
+import { OrderChat } from "@/components/OrderChat";
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -37,17 +38,21 @@ export default function OrderDetail() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "pending": return <Package className="w-8 h-8 text-yellow-600 mb-2" />;
+      case "processing": return <Loader2 className="w-8 h-8 text-orange-600 mb-2" />;
       case "shipped": return <Truck className="w-8 h-8 text-blue-600 mb-2" />;
       case "delivered": return <CheckCircle2 className="w-8 h-8 text-green-600 mb-2" />;
+      case "cancelled": return <XCircle className="w-8 h-8 text-red-600 mb-2" />;
       default: return <Package className="w-8 h-8 text-muted-foreground mb-2" />;
     }
   };
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case "pending": return "Order Confirmed & Processing";
+      case "pending": return "Order Received";
+      case "processing": return "Processing your order";
       case "shipped": return "Order on the way";
       case "delivered": return "Order Delivered";
+      case "cancelled": return "Order Cancelled";
       default: return status;
     }
   };
@@ -140,6 +145,11 @@ export default function OrderDetail() {
               <p className="text-sm text-muted-foreground">{order.userEmail}</p>
             </CardContent>
           </Card>
+
+          <OrderChat
+            orderId={order.id}
+            title="Initiate Transfer of Order"
+          />
         </div>
       </div>
     </div>
@@ -150,10 +160,14 @@ function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "pending":
       return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 px-3 py-1 text-sm border-none">Pending</Badge>;
+    case "processing":
+      return <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-3 py-1 text-sm border-none">Processing</Badge>;
     case "shipped":
       return <Badge variant="secondary" className="bg-blue-100 text-blue-800 px-3 py-1 text-sm border-none">Shipped</Badge>;
     case "delivered":
       return <Badge variant="secondary" className="bg-green-100 text-green-800 px-3 py-1 text-sm border-none">Delivered</Badge>;
+    case "cancelled":
+      return <Badge variant="secondary" className="bg-red-100 text-red-800 px-3 py-1 text-sm border-none">Cancelled</Badge>;
     default:
       return <Badge variant="outline" className="px-3 py-1 text-sm">{status}</Badge>;
   }

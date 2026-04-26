@@ -21,7 +21,7 @@ Monorepo (`pnpm` workspaces) with three artifacts and shared libraries.
 - `artifacts/mockup-sandbox` — design preview server (unused at runtime).
 
 ### Shared libraries (`lib/`)
-- `lib/db` — Drizzle ORM schema and client. Tables: `users`, `products`, `orders`, `order_items`.
+- `lib/db` — Drizzle ORM schema and client. Tables: `users`, `products`, `orders`, `order_items`, `site_settings`, `order_messages`, `page_visits`.
 - `lib/api-spec` — OpenAPI 3 spec (source of truth) + Orval codegen config.
 - `lib/api-zod` — Zod request/response schemas (generated from OpenAPI).
 - `lib/api-client-react` — TanStack Query hooks (generated from OpenAPI). Custom fetch reads `localStorage["shop_token"]` and injects `Authorization: Bearer <token>` automatically in the browser.
@@ -33,14 +33,20 @@ Monorepo (`pnpm` workspaces) with three artifacts and shared libraries.
   - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
   - `GET /api/products` (?search=), `GET /api/products/featured`, `GET /api/products/:id`
   - `GET /api/orders` (own), `GET /api/orders/:id`, `POST /api/orders`
-  - Admin: `POST/PATCH/DELETE /api/admin/products[/:id]`, `GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status`, `GET /api/admin/stats`
+  - Admin: `POST/PATCH/DELETE /api/admin/products[/:id]`, `GET /api/admin/orders`, `PATCH /api/admin/orders/:id/status`, `GET /api/admin/stats`, `GET/PUT /api/admin/settings`, `GET /api/admin/analytics`
+  - Profile: `PATCH /api/auth/me` (change email/password, returns fresh token)
+  - Settings: `GET /api/settings/public` (public contact/social/hero)
+  - Order chat: `GET/POST /api/orders/:id/messages` (5s polling on client)
+  - Analytics: `POST /api/analytics/visit` (tracks every route navigation)
 
 ### Frontend
 - **Routing**: wouter, base path = `import.meta.env.BASE_URL`.
 - **State**: `AuthContext` (token + user in localStorage), `CartContext` (items in localStorage, no cart endpoint).
 - **Pages**:
   - Customer: `/`, `/products/:id`, `/cart`, `/checkout`, `/login`, `/register`, `/account`, `/orders/:id`
-  - Admin (role=`admin`): `/admin`, `/admin/products`, `/admin/orders`
+  - Admin (role=`admin`): `/admin`, `/admin/products`, `/admin/orders`, `/admin/analytics`, `/admin/settings`, `/admin/profile`. Hidden entry: 4 quick clicks on the **ALPH** text in the footer copyright line opens `/admin/login` (a black-themed admin sign-in screen that rejects non-admin accounts).
+  - Public: `/privacy`, `/terms`, `/order-confirmation/:id` (post-checkout receipt with order#, tracking#, ETA = createdAt + 5 days, and a 4-stage timeline pending → processing → shipped → delivered).
+  - Order statuses now: `pending | processing | shipped | delivered | cancelled`.
 - **UI**: shadcn/ui + Tailwind + framer-motion. Warm cream + forest-green palette.
 - **Guards**: `ProtectedRoute` (auth), `AdminRoute` (role).
 
