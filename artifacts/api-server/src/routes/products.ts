@@ -13,6 +13,7 @@ function serializeProduct(p: Product) {
     price: Number(p.price),
     image: p.image,
     stock: p.stock,
+    lowStockThreshold: p.lowStockThreshold,
     category: p.category,
     featured: p.featured,
   };

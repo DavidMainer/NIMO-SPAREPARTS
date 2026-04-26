@@ -13,6 +13,7 @@ export interface Product {
   price: number;
   image: string;
   stock: number;
+  lowStockThreshold: number;
   category: string;
   featured: boolean;
 }

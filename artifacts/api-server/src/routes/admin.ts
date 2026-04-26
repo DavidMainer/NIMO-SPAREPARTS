@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Response } from "express";
-import { eq, desc, sql, lte } from "drizzle-orm";
+import { eq, desc, sql, lte, asc } from "drizzle-orm";
 import {
   db,
   productsTable,
@@ -36,6 +36,7 @@ router.post(
         price: data.price.toFixed(2),
         image: data.image,
         stock: data.stock,
+        lowStockThreshold: data.lowStockThreshold ?? 5,
         category: data.category,
         featured: data.featured ?? false,
       })
@@ -72,6 +73,8 @@ router.patch(
     if (data.price !== undefined) update.price = data.price.toFixed(2);
     if (data.image !== undefined) update.image = data.image;
     if (data.stock !== undefined) update.stock = data.stock;
+    if (data.lowStockThreshold !== undefined)
+      update.lowStockThreshold = data.lowStockThreshold;
     if (data.category !== undefined) update.category = data.category;
     if (data.featured !== undefined) update.featured = data.featured;
 
@@ -170,6 +173,19 @@ router.patch(
 );
 
 router.get(
+  "/admin/low-stock",
+  requireAdmin,
+  async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const rows = await db
+      .select()
+      .from(productsTable)
+      .where(lte(productsTable.stock, productsTable.lowStockThreshold))
+      .orderBy(asc(productsTable.stock), asc(productsTable.name));
+    res.json(rows.map(serializeProduct));
+  },
+);
+
+router.get(
   "/admin/stats",
   requireAdmin,
   async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
@@ -194,7 +210,7 @@ router.get(
         total: sql<string>`count(*)::text`,
       })
       .from(productsTable)
-      .where(lte(productsTable.stock, 5));
+      .where(lte(productsTable.stock, productsTable.lowStockThreshold));
 
     const [customerStats] = await db
       .select({

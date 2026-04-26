@@ -201,6 +201,7 @@ export const ListProductsResponseItem = zod.object({
   price: zod.number(),
   image: zod.string(),
   stock: zod.number(),
+  lowStockThreshold: zod.number(),
   category: zod.string(),
   featured: zod.boolean(),
 });
@@ -216,6 +217,7 @@ export const ListFeaturedProductsResponseItem = zod.object({
   price: zod.number(),
   image: zod.string(),
   stock: zod.number(),
+  lowStockThreshold: zod.number(),
   category: zod.string(),
   featured: zod.boolean(),
 });
@@ -237,6 +239,7 @@ export const GetProductResponse = zod.object({
   price: zod.number(),
   image: zod.string(),
   stock: zod.number(),
+  lowStockThreshold: zod.number(),
   category: zod.string(),
   featured: zod.boolean(),
 });
@@ -330,6 +333,7 @@ export const AdminCreateProductBody = zod.object({
   price: zod.number(),
   image: zod.string(),
   stock: zod.number(),
+  lowStockThreshold: zod.number().optional(),
   category: zod.string(),
   featured: zod.boolean().optional(),
 });
@@ -347,6 +351,7 @@ export const AdminUpdateProductBody = zod.object({
   price: zod.number().optional(),
   image: zod.string().optional(),
   stock: zod.number().optional(),
+  lowStockThreshold: zod.number().optional(),
   category: zod.string().optional(),
   featured: zod.boolean().optional(),
 });
@@ -358,6 +363,7 @@ export const AdminUpdateProductResponse = zod.object({
   price: zod.number(),
   image: zod.string(),
   stock: zod.number(),
+  lowStockThreshold: zod.number(),
   category: zod.string(),
   featured: zod.boolean(),
 });
@@ -443,6 +449,22 @@ export const AdminUpdateOrderStatusResponse = zod.object({
     }),
   ),
 });
+
+/**
+ * @summary List products at or below their low-stock threshold
+ */
+export const AdminGetLowStockResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  price: zod.number(),
+  image: zod.string(),
+  stock: zod.number(),
+  lowStockThreshold: zod.number(),
+  category: zod.string(),
+  featured: zod.boolean(),
+});
+export const AdminGetLowStockResponse = zod.array(AdminGetLowStockResponseItem);
 
 /**
  * @summary Get headline stats for the admin dashboard

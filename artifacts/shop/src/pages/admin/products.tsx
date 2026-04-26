@@ -21,6 +21,7 @@ const productSchema = z.object({
   price: z.coerce.number().min(0, "Price must be >= 0"),
   image: z.string().url("Must be a valid URL"),
   stock: z.coerce.number().int().min(0, "Stock must be >= 0"),
+  lowStockThreshold: z.coerce.number().int().min(0, "Threshold must be >= 0"),
   category: z.string().min(1, "Category is required"),
   featured: z.boolean().default(false),
 });
@@ -44,6 +45,7 @@ export default function AdminProducts() {
       price: 0,
       image: "",
       stock: 0,
+      lowStockThreshold: 5,
       category: "",
       featured: false,
     },
@@ -58,6 +60,7 @@ export default function AdminProducts() {
         price: product.price,
         image: product.image,
         stock: product.stock,
+        lowStockThreshold: product.lowStockThreshold,
         category: product.category,
         featured: product.featured,
       });
@@ -69,6 +72,7 @@ export default function AdminProducts() {
         price: 0,
         image: "",
         stock: 0,
+        lowStockThreshold: 5,
         category: "",
         featured: false,
       });
@@ -163,8 +167,10 @@ export default function AdminProducts() {
                   <TableCell className="text-right">
                     {product.stock <= 0 ? (
                       <Badge variant="destructive" className="ml-auto">Out</Badge>
-                    ) : product.stock <= 5 ? (
-                      <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50 ml-auto">{product.stock}</Badge>
+                    ) : product.stock <= product.lowStockThreshold ? (
+                      <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50 ml-auto">
+                        {product.stock} / {product.lowStockThreshold}
+                      </Badge>
                     ) : (
                       <span>{product.stock}</span>
                     )}
@@ -217,6 +223,14 @@ export default function AdminProducts() {
                   <FormItem>
                     <FormLabel>Stock Quantity</FormLabel>
                     <FormControl><Input type="number" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="lowStockThreshold" render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>Low-stock Alert Threshold</FormLabel>
+                    <FormControl><Input type="number" {...field} /></FormControl>
+                    <p className="text-xs text-muted-foreground mt-1">Show a warning on the dashboard when stock falls to this number or below.</p>
                     <FormMessage />
                   </FormItem>
                 )} />

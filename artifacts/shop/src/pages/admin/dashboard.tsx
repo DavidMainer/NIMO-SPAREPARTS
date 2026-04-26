@@ -1,9 +1,13 @@
-import { useAdminGetStats } from "@workspace/api-client-react";
+import { Link } from "wouter";
+import { useAdminGetStats, useAdminGetLowStock } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { DollarSign, ShoppingCart, Users, Package, AlertTriangle, TrendingUp } from "lucide-react";
 
 export default function AdminDashboard() {
   const { data: stats, isLoading } = useAdminGetStats();
+  const { data: lowStock } = useAdminGetLowStock();
 
   if (isLoading) {
     return (
@@ -25,6 +29,26 @@ export default function AdminDashboard() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-serif font-bold">Overview</h1>
       </div>
+
+      {lowStock && lowStock.length > 0 && (
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+          <div className="flex-1">
+            <div className="font-medium text-orange-900">
+              {lowStock.length} product{lowStock.length === 1 ? "" : "s"} need restocking
+            </div>
+            <div className="text-sm text-orange-800 mt-0.5">
+              {lowStock.slice(0, 3).map(p => p.name).join(", ")}
+              {lowStock.length > 3 ? ` and ${lowStock.length - 3} more` : ""}.
+            </div>
+          </div>
+          <Link href="/admin/products">
+            <Button variant="outline" size="sm" className="border-orange-300 bg-white hover:bg-orange-100">
+              Manage stock
+            </Button>
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -120,6 +144,53 @@ export default function AdminDashboard() {
                 <span className="ml-4 w-20 text-sm font-medium text-right">{stats.deliveredOrders} Delivered</span>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="col-span-1">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-orange-500" />
+              Low Stock Alerts
+            </CardTitle>
+            {lowStock && lowStock.length > 0 && (
+              <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50">
+                {lowStock.length}
+              </Badge>
+            )}
+          </CardHeader>
+          <CardContent>
+            {!lowStock || lowStock.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-2">All products are above their low-stock thresholds. Nothing to worry about.</p>
+            ) : (
+              <ul className="divide-y">
+                {lowStock.slice(0, 6).map(p => (
+                  <li key={p.id} className="flex items-center gap-3 py-3">
+                    <div className="w-10 h-10 rounded overflow-hidden bg-muted flex-shrink-0">
+                      <img src={p.image} alt="" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                      <div className="text-xs text-muted-foreground capitalize">{p.category}</div>
+                    </div>
+                    {p.stock <= 0 ? (
+                      <Badge variant="destructive">Out</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50">
+                        {p.stock} / {p.lowStockThreshold}
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+                {lowStock.length > 6 && (
+                  <li className="pt-3">
+                    <Link href="/admin/products" className="text-xs text-primary hover:underline">
+                      + {lowStock.length - 6} more — view all products →
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -1947,6 +1947,81 @@ export const useAdminUpdateOrderStatus = <
 };
 
 /**
+ * @summary List products at or below their low-stock threshold
+ */
+export const getAdminGetLowStockUrl = () => {
+  return `/api/admin/low-stock`;
+};
+
+export const adminGetLowStock = async (
+  options?: RequestInit,
+): Promise<Product[]> => {
+  return customFetch<Product[]>(getAdminGetLowStockUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetLowStockQueryKey = () => {
+  return [`/api/admin/low-stock`] as const;
+};
+
+export const getAdminGetLowStockQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetLowStock>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetLowStock>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetLowStockQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetLowStock>>
+  > = ({ signal }) => adminGetLowStock({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetLowStock>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminGetLowStockQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetLowStock>>
+>;
+export type AdminGetLowStockQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List products at or below their low-stock threshold
+ */
+
+export function useAdminGetLowStock<
+  TData = Awaited<ReturnType<typeof adminGetLowStock>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetLowStock>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminGetLowStockQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Get headline stats for the admin dashboard
  */
 export const getAdminGetStatsUrl = () => {

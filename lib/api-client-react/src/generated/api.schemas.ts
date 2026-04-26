@@ -52,6 +52,7 @@ export interface Product {
   price: number;
   image: string;
   stock: number;
+  lowStockThreshold: number;
   category: string;
   featured: boolean;
 }
@@ -63,6 +64,7 @@ export interface CreateProductBody {
   price: number;
   image: string;
   stock: number;
+  lowStockThreshold?: number;
   category: string;
   featured?: boolean;
 }
@@ -73,6 +75,7 @@ export interface UpdateProductBody {
   price?: number;
   image?: string;
   stock?: number;
+  lowStockThreshold?: number;
   category?: string;
   featured?: boolean;
 }
