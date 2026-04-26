@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Product3DViewer } from "@/components/Product3DViewer";
 import { toast } from "sonner";
 import { Link } from "wouter";
+import { formatCurrency } from "@/lib/utils";
 
 export default function ProductDetail() {
   const params = useParams();
@@ -117,7 +118,7 @@ export default function ProductDetail() {
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground leading-tight">
               {product.name}
             </h1>
-            <p className="text-2xl text-muted-foreground">${product.price.toFixed(2)}</p>
+            <p className="text-2xl text-muted-foreground">{formatCurrency(product.price)}</p>
           </div>
 
           <p className="text-lg text-muted-foreground leading-relaxed mb-8">
@@ -129,9 +130,9 @@ export default function ProductDetail() {
           <div className="space-y-6">
             <div className="flex items-center gap-6">
               <div className="flex items-center border rounded-full overflow-hidden p-1">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   className="rounded-full h-10 w-10 shrink-0 text-muted-foreground hover:text-foreground"
                   onClick={() => setQty(Math.max(1, qty - 1))}
                   disabled={isOutOfStock}
@@ -141,9 +142,9 @@ export default function ProductDetail() {
                 <div className="w-12 text-center font-medium">
                   {qty}
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   className="rounded-full h-10 w-10 shrink-0 text-muted-foreground hover:text-foreground"
                   onClick={() => setQty(Math.min(product.stock, qty + 1))}
                   disabled={isOutOfStock || qty >= product.stock}
@@ -151,9 +152,9 @@ export default function ProductDetail() {
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>
-              
-              <Button 
-                size="lg" 
+
+              <Button
+                size="lg"
                 className="flex-1 rounded-full h-14 text-base"
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
@@ -165,11 +166,11 @@ export default function ProductDetail() {
 
             <ul className="space-y-3 pt-6 text-sm text-muted-foreground">
               <li className="flex items-center gap-3">
-                <Check className="w-4 h-4 text-green-600" /> 
+                <Check className="w-4 h-4 text-green-600" />
                 Free shipping on orders over $150
               </li>
               <li className="flex items-center gap-3">
-                <ShieldCheck className="w-4 h-4 text-green-600" /> 
+                <ShieldCheck className="w-4 h-4 text-green-600" />
                 30-day thoughtful returns
               </li>
             </ul>
@@ -185,8 +186,8 @@ export default function ProductDetail() {
             {suggestedItems.map(item => (
               <Link key={item.id} href={`/products/${item.id}`} className="group block">
                 <div className="aspect-square rounded-xl overflow-hidden bg-muted mb-4">
-                  <img 
-                    src={item.image} 
+                  <img
+                    src={item.image}
                     alt={item.name}
                     className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
                   />

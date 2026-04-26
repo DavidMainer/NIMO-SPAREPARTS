@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Package, User } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Account() {
   const { user } = useAuth();
@@ -81,7 +82,7 @@ export default function Account() {
                           </p>
                         </div>
                         <div className="flex items-center gap-4">
-                          <span className="font-medium">${order.totalPrice.toFixed(2)}</span>
+                          <span className="font-medium">{formatCurrency(order.totalPrice)}</span>
                           <StatusBadge status={order.status} />
                         </div>
                       </div>

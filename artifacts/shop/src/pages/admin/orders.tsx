@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { OrderChat } from "@/components/OrderChat";
 import { MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/utils";
 
 export default function AdminOrders() {
   const { data: orders, isLoading } = useAdminListOrders();
@@ -88,7 +89,7 @@ export default function AdminOrders() {
                       <span className="hidden lg:inline">{getStatusBadge(order.status)}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-medium">${order.totalPrice.toFixed(2)}</TableCell>
+                  <TableCell className="text-right font-medium">{formatCurrency(order.totalPrice)}</TableCell>
                   <TableCell>
                     <Select
                       defaultValue={order.status}

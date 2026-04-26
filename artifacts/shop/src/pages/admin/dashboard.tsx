@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DollarSign, ShoppingCart, Users, Package, AlertTriangle, TrendingUp } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 export default function AdminDashboard() {
   const { data: stats, isLoading } = useAdminGetStats();
@@ -57,7 +58,7 @@ export default function AdminDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${stats.totalRevenue.toFixed(2)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(stats.totalRevenue)}</div>
             <p className="text-xs text-muted-foreground mt-1 flex items-center">
               <TrendingUp className="w-3 h-3 mr-1 text-green-500" />
               All time earnings
@@ -118,8 +119,8 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center">
                 <div className="w-full bg-muted rounded-full h-2.5">
-                  <div 
-                    className="bg-yellow-500 h-2.5 rounded-full" 
+                  <div
+                    className="bg-yellow-500 h-2.5 rounded-full"
                     style={{ width: `${(stats.pendingOrders / Math.max(stats.totalOrders, 1)) * 100}%` }}
                   ></div>
                 </div>
@@ -127,8 +128,8 @@ export default function AdminDashboard() {
               </div>
               <div className="flex items-center">
                 <div className="w-full bg-muted rounded-full h-2.5">
-                  <div 
-                    className="bg-blue-500 h-2.5 rounded-full" 
+                  <div
+                    className="bg-blue-500 h-2.5 rounded-full"
                     style={{ width: `${(stats.shippedOrders / Math.max(stats.totalOrders, 1)) * 100}%` }}
                   ></div>
                 </div>
@@ -136,8 +137,8 @@ export default function AdminDashboard() {
               </div>
               <div className="flex items-center">
                 <div className="w-full bg-muted rounded-full h-2.5">
-                  <div 
-                    className="bg-green-500 h-2.5 rounded-full" 
+                  <div
+                    className="bg-green-500 h-2.5 rounded-full"
                     style={{ width: `${(stats.deliveredOrders / Math.max(stats.totalOrders, 1)) * 100}%` }}
                   ></div>
                 </div>

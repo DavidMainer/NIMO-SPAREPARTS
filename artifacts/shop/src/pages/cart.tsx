@@ -3,6 +3,7 @@ import { Minus, Plus, Trash2, ArrowRight } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Cart() {
   const { items, updateQty, removeItem, subtotal } = useCart();
@@ -37,9 +38,9 @@ export default function Cart() {
             <div key={item.productId} className="flex gap-6 sm:gap-8 group">
               <Link href={`/products/${item.productId}`} className="shrink-0">
                 <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-muted">
-                  <img 
-                    src={item.image} 
-                    alt={item.name} 
+                  <img
+                    src={item.image}
+                    alt={item.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -51,18 +52,18 @@ export default function Cart() {
                     <Link href={`/products/${item.productId}`} className="font-medium text-lg hover:text-primary transition-colors line-clamp-2">
                       {item.name}
                     </Link>
-                    <p className="text-muted-foreground mt-1">${item.price.toFixed(2)}</p>
+                    <p className="text-muted-foreground mt-1">{formatCurrency(item.price)}</p>
                   </div>
                   <p className="font-medium whitespace-nowrap">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatCurrency(item.price * item.quantity)}
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between mt-4">
                   <div className="flex items-center border rounded-full overflow-hidden p-0.5">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground"
                       onClick={() => updateQty(item.productId, item.quantity - 1)}
                     >
@@ -71,9 +72,9 @@ export default function Cart() {
                     <div className="w-10 text-center text-sm font-medium">
                       {item.quantity}
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="rounded-full h-8 w-8 text-muted-foreground hover:text-foreground"
                       onClick={() => updateQty(item.productId, item.quantity + 1)}
                     >
@@ -81,9 +82,9 @@ export default function Cart() {
                     </Button>
                   </div>
 
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                     onClick={() => removeItem(item.productId)}
                   >
@@ -99,11 +100,11 @@ export default function Cart() {
         <div className="lg:col-span-1">
           <div className="bg-muted/30 rounded-2xl p-6 sm:p-8 border sticky top-24">
             <h3 className="text-xl font-medium mb-6">Order Summary</h3>
-            
+
             <div className="space-y-4 text-sm mb-6">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>{formatCurrency(subtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Shipping</span>
@@ -115,11 +116,11 @@ export default function Cart() {
 
             <div className="flex justify-between items-center mb-8">
               <span className="font-medium">Total</span>
-              <span className="text-2xl font-serif font-bold">${subtotal.toFixed(2)}</span>
+              <span className="text-2xl font-serif font-bold">{formatCurrency(subtotal)}</span>
             </div>
 
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               className="w-full rounded-full h-14 text-base"
               onClick={() => setLocation("/checkout")}
             >

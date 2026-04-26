@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, CheckCircle2, Package, Truck, XCircle, Loader2 } from "lucide-react";
 import { OrderChat } from "@/components/OrderChat";
+import { formatCurrency } from "@/lib/utils";
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -94,10 +95,10 @@ export default function OrderDetail() {
                       <Link href={`/products/${item.productId}`} className="font-medium hover:text-primary transition-colors line-clamp-1">
                         {item.productName}
                       </Link>
-                      <p className="text-muted-foreground mt-1">${item.unitPrice.toFixed(2)}</p>
+                      <p className="text-muted-foreground mt-1">{formatCurrency(item.unitPrice)}</p>
                     </div>
                     <div className="text-sm font-medium pt-1">
-                      ${(item.unitPrice * item.quantity).toFixed(2)}
+                      {formatCurrency(item.unitPrice * item.quantity)}
                     </div>
                   </div>
                 ))}
@@ -108,7 +109,7 @@ export default function OrderDetail() {
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
-                  <span>${order.totalPrice.toFixed(2)}</span>
+                  <span>{formatCurrency(order.totalPrice)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
@@ -116,7 +117,7 @@ export default function OrderDetail() {
                 </div>
                 <div className="flex justify-between font-medium text-base pt-2">
                   <span>Total</span>
-                  <span>${order.totalPrice.toFixed(2)}</span>
+                  <span>{formatCurrency(order.totalPrice)}</span>
                 </div>
               </div>
             </CardContent>
@@ -140,7 +141,7 @@ export default function OrderDetail() {
               <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
                 {order.shippingAddress}
               </p>
-              
+
               <h3 className="font-medium mb-2 mt-6">Contact</h3>
               <p className="text-sm text-muted-foreground">{order.userEmail}</p>
             </CardContent>

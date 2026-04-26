@@ -85,7 +85,7 @@ export default function AdminLogin() {
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="admin@nimoautomotives.com"
+                      placeholder="admin@example.com"
                       className="bg-zinc-800 border-zinc-700 text-zinc-100 placeholder:text-zinc-500"
                       {...field}
                     />

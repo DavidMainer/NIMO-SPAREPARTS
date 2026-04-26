@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Home() {
   const searchParams = new URLSearchParams(window.location.search);
@@ -80,7 +81,7 @@ export default function Home() {
                 Trusted by drivers &amp; workshops
               </Badge>
               <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground leading-tight">
-                Genuine spare parts. <br/>Built to keep you moving.
+                Genuine spare parts. <br />Built to keep you moving.
               </h1>
               <p className="text-lg text-muted-foreground max-w-md leading-relaxed">
                 Quality automotive parts and accessories — brakes, batteries, oils, ignition, suspension, and more — shipped fast to your door.
@@ -159,7 +160,7 @@ export default function Home() {
                         <p className="text-sm text-muted-foreground capitalize">{product.category}</p>
                       </div>
                       <span className="font-medium text-foreground whitespace-nowrap">
-                        ${product.price.toFixed(2)}
+                        {formatCurrency(product.price)}
                       </span>
                     </div>
                   </Link>
@@ -177,8 +178,8 @@ export default function Home() {
               {search
                 ? `Search Results for "${search}"`
                 : category
-                ? `${category.charAt(0).toUpperCase() + category.slice(1)}`
-                : "Shop the Catalog"}
+                  ? `${category.charAt(0).toUpperCase() + category.slice(1)}`
+                  : "Shop the Catalog"}
             </h2>
             <p className="text-muted-foreground">
               {isFiltering
@@ -208,11 +209,10 @@ export default function Home() {
               <nav className="flex md:flex-col flex-wrap gap-2">
                 <button
                   onClick={() => handleSelectCategory("")}
-                  className={`text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                    category === ""
+                  className={`text-left px-3 py-2 rounded-lg text-sm transition-colors ${category === ""
                       ? "bg-primary/10 text-primary font-medium"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   All products
                   {allProducts && (
@@ -225,11 +225,10 @@ export default function Home() {
                   <button
                     key={c.name}
                     onClick={() => handleSelectCategory(c.name)}
-                    className={`text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize ${
-                      category === c.name
+                    className={`text-left px-3 py-2 rounded-lg text-sm transition-colors capitalize ${category === c.name
                         ? "bg-primary/10 text-primary font-medium"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    }`}
+                      }`}
                   >
                     {c.name}
                     <span className="ml-2 text-xs text-muted-foreground">{c.count}</span>
@@ -297,7 +296,7 @@ export default function Home() {
                             {product.name}
                           </h3>
                           <span className="font-medium text-foreground whitespace-nowrap">
-                            ${product.price.toFixed(2)}
+                            {formatCurrency(product.price)}
                           </span>
                         </div>
                         <p className="text-sm text-muted-foreground capitalize">{product.category}</p>

@@ -9,12 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { ArrowLeft, Lock } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Checkout() {
   const { items, subtotal, clear } = useCart();
   const [, setLocation] = useLocation();
   const createOrder = useCreateOrder();
-  
+
   const [address, setAddress] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,7 +43,7 @@ export default function Checkout() {
           shippingAddress: address
         }
       });
-      
+
       clear();
       toast.success("Order placed successfully!");
       setLocation(`/order-confirmation/${order.id}`);
@@ -73,8 +74,8 @@ export default function Checkout() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="address">Full Shipping Address</Label>
-                    <Textarea 
-                      id="address" 
+                    <Textarea
+                      id="address"
                       required
                       rows={4}
                       value={address}
@@ -113,13 +114,13 @@ export default function Checkout() {
                 </div>
               </section>
 
-              <Button 
-                type="submit" 
-                size="lg" 
+              <Button
+                type="submit"
+                size="lg"
                 className="w-full rounded-full h-14 text-lg"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Processing..." : `Pay $${subtotal.toFixed(2)}`}
+                {isSubmitting ? "Processing..." : `Pay ${formatCurrency(subtotal)}`}
               </Button>
             </form>
           </div>
@@ -127,7 +128,7 @@ export default function Checkout() {
           <div className="lg:col-span-5">
             <div className="bg-background rounded-2xl p-6 sm:p-8 border shadow-sm sticky top-24">
               <h3 className="text-lg font-medium mb-6">Order Summary</h3>
-              
+
               <div className="space-y-4 mb-6">
                 {items.map(item => (
                   <div key={item.productId} className="flex gap-4">
@@ -139,10 +140,10 @@ export default function Checkout() {
                     </div>
                     <div className="flex-1 text-sm">
                       <p className="font-medium line-clamp-2">{item.name}</p>
-                      <p className="text-muted-foreground mt-1">${item.price.toFixed(2)}</p>
+                      <p className="text-muted-foreground mt-1">{formatCurrency(item.price)}</p>
                     </div>
                     <div className="text-sm font-medium">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      {formatCurrency(item.price * item.quantity)}
                     </div>
                   </div>
                 ))}
@@ -153,7 +154,7 @@ export default function Checkout() {
               <div className="space-y-3 text-sm mb-6">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
@@ -165,7 +166,7 @@ export default function Checkout() {
 
               <div className="flex justify-between items-center">
                 <span className="font-medium text-lg">Total</span>
-                <span className="text-2xl font-serif font-bold">${subtotal.toFixed(2)}</span>
+                <span className="text-2xl font-serif font-bold">{formatCurrency(subtotal)}</span>
               </div>
             </div>
           </div>

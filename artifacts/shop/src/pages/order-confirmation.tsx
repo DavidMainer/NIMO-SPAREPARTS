@@ -12,6 +12,7 @@ import {
   Mail,
   ChevronRight,
 } from "lucide-react";
+import { formatCurrency } from "@/lib/utils";
 
 const STAGES = ["pending", "processing", "shipped", "delivered"] as const;
 type Stage = (typeof STAGES)[number];
@@ -144,26 +145,23 @@ export default function OrderConfirmation() {
                       <div key={stage} className="flex items-start gap-4 relative">
                         {idx < STAGES.length - 1 && (
                           <div
-                            className={`absolute left-5 top-10 bottom-0 w-0.5 -mb-6 ${
-                              idx < currentIdx ? "bg-primary" : "bg-muted"
-                            }`}
+                            className={`absolute left-5 top-10 bottom-0 w-0.5 -mb-6 ${idx < currentIdx ? "bg-primary" : "bg-muted"
+                              }`}
                           />
                         )}
                         <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 z-10 border-2 ${
-                            reached
+                          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 z-10 border-2 ${reached
                               ? "bg-primary text-primary-foreground border-primary"
                               : "bg-background text-muted-foreground border-muted"
-                          } ${isCurrent ? "ring-4 ring-primary/20" : ""}`}
+                            } ${isCurrent ? "ring-4 ring-primary/20" : ""}`}
                         >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="flex-1 pt-1.5">
                           <div className="flex items-center gap-2">
                             <span
-                              className={`font-medium ${
-                                reached ? "text-foreground" : "text-muted-foreground"
-                              }`}
+                              className={`font-medium ${reached ? "text-foreground" : "text-muted-foreground"
+                                }`}
                             >
                               {meta.label}
                             </span>
@@ -202,11 +200,11 @@ export default function OrderConfirmation() {
                     <div className="flex-1 text-sm">
                       <p className="font-medium line-clamp-2">{item.productName}</p>
                       <p className="text-muted-foreground mt-1">
-                        Qty {item.quantity} · ${item.unitPrice.toFixed(2)}
+                        Qty {item.quantity} · {formatCurrency(item.unitPrice)}
                       </p>
                     </div>
                     <div className="text-sm font-medium">
-                      ${(item.unitPrice * item.quantity).toFixed(2)}
+                      {formatCurrency(item.unitPrice * item.quantity)}
                     </div>
                   </div>
                 ))}
@@ -215,7 +213,7 @@ export default function OrderConfirmation() {
               <div className="flex justify-between items-center">
                 <span className="font-medium">Order Total</span>
                 <span className="text-xl font-serif font-bold">
-                  ${order.totalPrice.toFixed(2)}
+                  {formatCurrency(order.totalPrice)}
                 </span>
               </div>
             </div>

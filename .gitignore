@@ -10,6 +10,7 @@ out-tsc
 
 # dependencies
 node_modules
+.pnpm-store
 
 # IDEs and editors
 /.idea
@@ -36,6 +37,8 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
+*.log
+logs
 
 # System Files
 .DS_Store
@@ -47,3 +50,13 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build outputs
+build
+dist
+.turbo

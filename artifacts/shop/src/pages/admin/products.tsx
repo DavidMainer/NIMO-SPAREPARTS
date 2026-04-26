@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatCurrency } from "@/lib/utils";
 
 const productSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -119,8 +120,8 @@ export default function AdminProducts() {
 
       <div className="flex items-center max-w-sm relative">
         <Search className="w-4 h-4 absolute left-3 text-muted-foreground" />
-        <Input 
-          placeholder="Search products..." 
+        <Input
+          placeholder="Search products..."
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="pl-9 bg-background"
@@ -163,7 +164,7 @@ export default function AdminProducts() {
                     </div>
                   </TableCell>
                   <TableCell className="capitalize">{product.category}</TableCell>
-                  <TableCell className="text-right">${product.price.toFixed(2)}</TableCell>
+                  <TableCell className="text-right">{formatCurrency(product.price)}</TableCell>
                   <TableCell className="text-right">
                     {product.stock <= 0 ? (
                       <Badge variant="destructive" className="ml-auto">Out</Badge>
@@ -214,7 +215,7 @@ export default function AdminProducts() {
                 )} />
                 <FormField control={form.control} name="price" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price ($)</FormLabel>
+                    <FormLabel>Price (KSh)</FormLabel>
                     <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
